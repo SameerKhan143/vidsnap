@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="description" content="Free YouTube video downloader - Download videos up to 8K, 4K, 1080p and thumbnails for free."/>
+<title>VidSnap – Free YouTube Video & Thumbnail Downloader</title>
+
+<!-- ============================================================
+  GOOGLE ADSENSE
+  Step 1: Replace  ca-pub-XXXXXXXXXXXXXXXX  with YOUR Publisher ID
+  Step 2: Replace each data-ad-slot number with YOUR real Slot IDs
+  You get these from: https://adsense.google.com
+============================================================= -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Cabinet+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+/* ─── DESIGN TOKENS ─────────────────────────────────────── */
+:root{
+  --bg:       #08090c;
+  --surface:  #0f1014;
+  --card:     #13141a;
+  --border:   #1e2028;
+  --border2:  #2a2d38;
+  --red:      #e63946;
+  --red-glow: rgba(230,57,70,.2);
+  --amber:    #f4a261;
+  --green:    #2ec4b6;
+  --text:     #ecedf2;
+  --sub:      #9496a1;
+  --mono:     'JetBrains Mono', monospace;
+  --sans:     'Cabinet Grotesk', sans-serif;
+  --display:  'Clash Display', sans-serif;
+  --r:        14px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* grain overlay */
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:999;opacity:.4;
+}
+
+/* ─── AD SLOTS ───────────────────────────────────────────── */
+.ad-slot{
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:10px;min-height:100px;
+  text-align:center;
+}
+.ad-slot.bottom{border-bottom:none;border-top:1px solid var(--border)}
+.ad-tag{
+  font-family:var(--mono);font-size:9px;
+  color:var(--sub);letter-spacing:.15em;
+  text-transform:uppercase;margin-bottom:6px;
+}
+
+/* ─── HEADER ─────────────────────────────────────────────── */
+header{
+  position:sticky;top:0;z-index:200;
+  background:rgba(8,9,12,.92);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  padding:14px 28px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.logo{
+  display:flex;align-items:center;gap:10px;
+  font-family:var(--display);font-size:20px;font-weight:700;
+  letter-spacing:-.02em;text-decoration:none;color:var(--text);
+}
+.logo-mark{
+  width:34px;height:34px;border-radius:9px;
+  background:linear-gradient(135deg,var(--red),#c1121f);
+  display:grid;place-items:center;
+  box-shadow:0 4px 14px var(--red-glow);
+}
+.logo-mark svg{width:17px;fill:#fff}
+.logo span{color:var(--red)}
+.hd-right{display:flex;align-items:center;gap:10px}
+.pill{
+  font-family:var(--mono);font-size:10px;font-weight:500;
+  padding:5px 12px;border-radius:99px;
+  letter-spacing:.05em;
+}
+.pill.free{background:rgba(46,196,182,.1);border:1px solid rgba(46,196,182,.25);color:var(--green)}
+.pill.hd{background:rgba(244,162,97,.1);border:1px solid rgba(244,162,97,.25);color:var(--amber)}
+
+/* ─── HERO ───────────────────────────────────────────────── */
+.hero{
+  padding:72px 20px 52px;
+  text-align:center;
+  position:relative;overflow:hidden;
+}
+.hero-blob{
+  position:absolute;
+  width:700px;height:400px;
+  background:radial-gradient(ellipse at center, rgba(230,57,70,.1) 0%, transparent 70%);
+  top:-100px;left:50%;transform:translateX(-50%);
+  pointer-events:none;
+}
+.hero h1{
+  font-family:var(--display);
+  font-size:clamp(32px,7vw,68px);
+  font-weight:700;line-height:1.02;
+  letter-spacing:-.04em;
+  position:relative;
+}
+.hero h1 .line2{
+  display:block;
+  background:linear-gradient(95deg,var(--red) 0%,var(--amber) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.hero-sub{
+  margin:18px auto 0;max-width:520px;
+  color:var(--sub);font-size:16px;line-height:1.7;
+}
+.hero-chips{
+  display:flex;flex-wrap:wrap;gap:8px;
+  justify-content:center;margin-top:22px;
+}
+.chip{
+  font-family:var(--mono);font-size:11px;
+  padding:5px 14px;border-radius:99px;
+  background:var(--card);border:1px solid var(--border2);
+  color:var(--sub);letter-spacing:.04em;
+}
+.chip.active{border-color:rgba(230,57,70,.4);color:var(--red);background:rgba(230,57,70,.07)}
+
+/* ─── MAIN WRAP ──────────────────────────────────────────── */
+.wrap{max-width:780px;margin:0 auto;padding:0 20px 80px}
+
+/* ─── INPUT CARD ─────────────────────────────────────────── */
+.input-card{
+  background:var(--card);
+  border:1px solid var(--border2);
+  border-radius:20px;
+  padding:28px;
+  box-shadow:0 0 60px rgba(230,57,70,.06);
+  animation:rise .5s ease both;
+}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+.irow{display:flex;gap:8px;flex-wrap:wrap}
+.url-box{
+  flex:1;min-width:220px;
+  background:var(--surface);
+  border:1.5px solid var(--border2);
+  border-radius:10px;
+  padding:14px 18px;
+  color:var(--text);
+  font-family:var(--mono);font-size:13px;
+  outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+.url-box::placeholder{color:var(--sub)}
+.url-box:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(230,57,70,.1)}
+
+.btn-fetch{
+  padding:14px 26px;
+  background:linear-gradient(135deg,var(--red),#c1121f);
+  color:#fff;border:none;border-radius:10px;
+  font-family:var(--display);font-size:15px;font-weight:600;
+  cursor:pointer;white-space:nowrap;
+  box-shadow:0 6px 22px rgba(230,57,70,.38);
+  transition:opacity .15s,transform .1s,box-shadow .15s;
+}
+.btn-fetch:hover{opacity:.9;box-shadow:0 8px 28px rgba(230,57,70,.5)}
+.btn-fetch:active{transform:scale(.97)}
+
+/* ─── ERROR ──────────────────────────────────────────────── */
+#err{
+  display:none;margin-top:12px;
+  padding:10px 16px;border-radius:8px;
+  background:rgba(230,57,70,.08);border:1px solid rgba(230,57,70,.25);
+  color:#ff7a84;font-size:13px;
+}
+
+/* ─── LOADER ─────────────────────────────────────────────── */
+#loader{
+  display:none;margin-top:20px;
+  text-align:center;padding:30px;
+}
+.spinner{
+  display:inline-block;
+  width:36px;height:36px;
+  border:3px solid var(--border2);
+  border-top-color:var(--red);
+  border-radius:50%;
+  animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-txt{margin-top:12px;font-size:13px;color:var(--sub);font-family:var(--mono)}
+
+/* ─── RESULT CARD ────────────────────────────────────────── */
+#result{display:none;margin-top:20px}
+
+.vid-meta{
+  display:flex;gap:16px;flex-wrap:wrap;
+  padding-bottom:22px;margin-bottom:22px;
+  border-bottom:1px solid var(--border);
+}
+.thumb-preview{
+  flex:0 0 210px;
+  border-radius:10px;overflow:hidden;
+  border:2px solid var(--border2);
+  background:var(--surface);
+  aspect-ratio:16/9;
+}
+.thumb-preview img{width:100%;height:100%;object-fit:cover;display:block}
+.meta-text{flex:1;min-width:160px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.vid-title{font-family:var(--display);font-size:15px;font-weight:600;line-height:1.45}
+.vid-channel{font-family:var(--mono);font-size:12px;color:var(--sub)}
+
+/* ─── SECTION HEADER ─────────────────────────────────────── */
+.sec-hd{
+  font-family:var(--mono);font-size:10px;font-weight:500;
+  letter-spacing:.14em;text-transform:uppercase;
+  color:var(--sub);margin-bottom:12px;
+}
+
+/* ─── THUMBNAIL SECTION ──────────────────────────────────── */
+.thumb-sec{
+  padding-bottom:22px;margin-bottom:22px;
+  border-bottom:1px solid var(--border);
+}
+.thumb-grid{display:flex;flex-wrap:wrap;gap:8px}
+.tbtn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:10px 16px;
+  background:var(--surface);
+  border:1.5px solid var(--border2);
+  border-radius:9px;
+  color:var(--text);
+  font-family:var(--sans);font-size:13px;font-weight:700;
+  cursor:pointer;text-decoration:none;
+  transition:border-color .15s,background .15s,color .15s,transform .1s;
+}
+.tbtn:hover{border-color:var(--amber);background:rgba(244,162,97,.07);color:var(--amber);transform:translateY(-1px)}
+.tbtn svg{width:13px;fill:currentColor;flex-shrink:0}
+.tbtn.top{border-color:rgba(244,162,97,.4);background:rgba(244,162,97,.06);color:var(--amber)}
+
+/* ─── QUALITY GRID ───────────────────────────────────────── */
+.qual-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
+  gap:10px;
+}
+.qcard{
+  position:relative;
+  background:var(--surface);
+  border:1.5px solid var(--border2);
+  border-radius:12px;
+  padding:16px 14px 14px;
+  cursor:pointer;
+  transition:border-color .15s,background .15s,transform .12s;
+  overflow:hidden;
+}
+.qcard::before{
+  content:'';
+  position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--red),var(--amber));
+  opacity:0;transition:opacity .15s;
+}
+.qcard:hover{border-color:var(--red);background:rgba(230,57,70,.05);transform:translateY(-3px)}
+.qcard:hover::before{opacity:1}
+.qcard:active{transform:translateY(0)}
+.q-res{font-family:var(--display);font-size:18px;font-weight:700;color:var(--text);display:block;margin-bottom:3px}
+.q-info{font-family:var(--mono);font-size:10px;color:var(--sub)}
+.q-badge{
+  position:absolute;top:9px;right:9px;
+  font-family:var(--mono);font-size:9px;font-weight:500;
+  padding:2px 7px;border-radius:4px;letter-spacing:.04em;
+}
+.q-badge.best{background:rgba(230,57,70,.15);border:1px solid rgba(230,57,70,.3);color:var(--red)}
+.q-badge.new{background:rgba(46,196,182,.12);border:1px solid rgba(46,196,182,.3);color:var(--green)}
+
+/* ─── DOWNLOAD PROGRESS ──────────────────────────────────── */
+#dl-status{
+  display:none;
+  margin-top:14px;
+  background:var(--surface);
+  border:1px solid var(--border2);
+  border-radius:10px;
+  padding:14px 18px;
+  font-family:var(--mono);font-size:12px;color:var(--sub);
+  display:none;align-items:center;gap:10px;
+}
+#dl-status .dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--red);flex-shrink:0;
+  animation:pulse 1s ease infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ─── IN-CONTENT AD ──────────────────────────────────────── */
+.ad-inline{
+  margin:24px 0;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:14px;min-height:120px;
+}
+
+/* ─── HOW IT WORKS ───────────────────────────────────────── */
+.how-wrap{max-width:780px;margin:0 auto;padding:0 20px 80px}
+.how-wrap h2{
+  font-family:var(--display);font-size:26px;font-weight:700;
+  letter-spacing:-.02em;margin-bottom:18px;
+}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.step{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:20px;
+  animation:rise .5s ease both;
+}
+.step:nth-child(2){animation-delay:.08s}
+.step:nth-child(3){animation-delay:.16s}
+.sn{font-family:var(--mono);font-size:26px;color:var(--red);opacity:.5;margin-bottom:10px;line-height:1}
+.step h3{font-size:14px;font-weight:800;margin-bottom:5px}
+.step p{font-size:12px;color:var(--sub);line-height:1.65}
+
+/* ─── FOOTER ─────────────────────────────────────────────── */
+footer{
+  border-top:1px solid var(--border);
+  text-align:center;padding:28px 20px;
+  font-family:var(--mono);font-size:11px;color:var(--sub);line-height:2.2;
+}
+footer a{color:var(--sub);text-decoration:underline;text-underline-offset:3px}
+
+/* ─── RESPONSIVE ─────────────────────────────────────────── */
+@media(max-width:500px){
+  .irow{flex-direction:column}
+  .btn-fetch{width:100%}
+  .thumb-preview{flex:0 0 100%}
+  .qual-grid{grid-template-columns:repeat(2,1fr)}
+  header{padding:12px 16px}
+  .hero{padding:50px 16px 36px}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ TOP AD BANNER ══════════════════════════════════════ -->
+<div class="ad-slot">
+  <div class="ad-tag">Advertisement</div>
+  <ins class="adsbygoogle"
+       style="display:inline-block;width:728px;max-width:100%;height:90px"
+       data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+       data-ad-slot="1111111111"></ins>
+  <script>(adsbygoogle=window.adsbygoogle||[]).push({});</script>
+</div>
+
+<!-- ══ HEADER ═════════════════════════════════════════════ -->
+<header>
+  <a class="logo" href="#">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24"><path d="M17.77 10.32l-1.2-.4L17 9c.26-.88-.23-1.82-1.11-2.08l-.79-.23-.23-.79C14.61 4.81 13.65 4.3 12.77 4.56l-.9.27-.4-1.2C11.13 2.4 9.98 1.83 8.74 2.17 7.5 2.5 6.8 3.74 7.13 4.98l.4 1.2-1.53.45C4.76 7 4.17 8.24 4.5 9.48l.27.99-1.2.4C2.34 11.21 1.7 12.44 2.04 13.68c.34 1.24 1.57 1.95 2.81 1.61l1.09-.32.32 1.09c.34 1.24 1.57 1.88 2.81 1.55l.67-.18.2.67c.34 1.24 1.57 1.88 2.81 1.55l1.3-.38.38 1.3c.34 1.24 1.57 1.88 2.81 1.55 1.24-.34 1.88-1.57 1.55-2.81l-.38-1.3.99-.27c1.24-.34 1.94-1.57 1.61-2.81-.33-1.24-1.5-1.96-2.74-1.62z"/></svg>
+    </div>
+    Vid<span>Snap</span>
+  </a>
+  <div class="hd-right">
+    <span class="pill free">100% FREE</span>
+    <span class="pill hd">UP TO 8K</span>
+  </div>
+</header>
+
+<!-- ══ HERO ═══════════════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-blob"></div>
+  <h1>Download Any YouTube Video
+    <span class="line2">Up to 8K Resolution</span>
+  </h1>
+  <p class="hero-sub">Paste a YouTube link, pick your quality, and download instantly — videos, thumbnails, or audio. No account needed.</p>
+  <div class="hero-chips">
+    <span class="chip active">8K / 4K / 2K</span>
+    <span class="chip active">1080p / 720p</span>
+    <span class="chip active">MP3 Audio</span>
+    <span class="chip active">HD Thumbnails</span>
+    <span class="chip">No Signup</span>
+    <span class="chip">No Watermark</span>
+  </div>
+</section>
+
+<!-- ══ MAIN TOOL ═══════════════════════════════════════════ -->
+<div class="wrap">
+
+  <!-- INPUT CARD -->
+  <div class="input-card">
+    <div class="irow">
+      <input
+        type="url" id="yturl" class="url-box"
+        placeholder="https://www.youtube.com/watch?v=..."
+        autocomplete="off" spellcheck="false"
+      />
+      <button class="btn-fetch" id="fetchBtn" onclick="doFetch()">
+        Analyse ↓
+      </button>
+    </div>
+    <div id="err">⚠ Please enter a valid YouTube URL (e.g. https://youtube.com/watch?v=xxxxx)</div>
+  </div>
+
+  <!-- LOADER -->
+  <div id="loader">
+    <div class="spinner"></div>
+    <div class="loader-txt" id="loader-txt">Fetching video info…</div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="input-card" id="result">
+
+    <!-- Video preview -->
+    <div class="vid-meta">
+      <div class="thumb-preview"><img id="prev-thumb" src="" alt="thumbnail"/></div>
+      <div class="meta-text">
+        <div class="vid-title" id="prev-title">—</div>
+        <div class="vid-channel" id="prev-ch">—</div>
+      </div>
+    </div>
+
+    <!-- THUMBNAIL DOWNLOADS -->
+    <div class="thumb-sec">
+      <div class="sec-hd">📷 Download Thumbnail</div>
+      <div class="thumb-grid" id="thumb-grid"></div>
+    </div>
+
+    <!-- VIDEO DOWNLOADS -->
+    <div>
+      <div class="sec-hd">🎬 Download Video — choose quality</div>
+      <div class="qual-grid" id="qual-grid"></div>
+      <div id="dl-status">
+        <div class="dot"></div>
+        <span id="dl-txt">Preparing download…</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- IN-CONTENT AD -->
+  <div class="ad-inline" id="ad-mid" style="display:none">
+    <div class="ad-tag">Advertisement</div>
+    <ins class="adsbygoogle"
+         style="display:inline-block;width:336px;max-width:100%;height:280px"
+         data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+         data-ad-slot="2222222222"></ins>
+    <script>(adsbygoogle=window.adsbygoogle||[]).push({});</script>
+  </div>
+
+</div><!-- /wrap -->
+
+<!-- ══ HOW IT WORKS ════════════════════════════════════════ -->
+<div class="how-wrap">
+  <h2>How it works</h2>
+  <div class="steps">
+    <div class="step"><div class="sn">01</div><h3>Paste the link</h3><p>Copy any YouTube video URL from your browser or the YouTube app and paste it above.</p></div>
+    <div class="step"><div class="sn">02</div><h3>Pick quality</h3><p>Choose any resolution from 360p all the way up to 8K, or grab just the MP3 audio or thumbnail.</p></div>
+    <div class="step"><div class="sn">03</div><h3>Download</h3><p>Your file downloads directly to your device — no watermark, no account, completely free.</p></div>
+  </div>
+</div>
+
+<!-- ══ BOTTOM AD BANNER ════════════════════════════════════ -->
+<div class="ad-slot bottom">
+  <div class="ad-tag">Advertisement</div>
+  <ins class="adsbygoogle"
+       style="display:inline-block;width:728px;max-width:100%;height:90px"
+       data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+       data-ad-slot="3333333333"></ins>
+  <script>(adsbygoogle=window.adsbygoogle||[]).push({});</script>
+</div>
+
+<!-- ══ FOOTER ══════════════════════════════════════════════ -->
+<footer>
+  VidSnap is not affiliated with YouTube or Google Inc.<br>
+  Only download content you have rights to. Respect copyright law.<br>
+  <a href="#">Privacy Policy</a> &nbsp;·&nbsp; <a href="#">Terms of Use</a> &nbsp;·&nbsp; <a href="#">DMCA / Contact</a>
+</footer>
+
+<!-- ══════════════════════════════════════════════════════════
+  JAVASCRIPT
+  
+  HOW VIDEO DOWNLOADS WORK:
+  ─────────────────────────
+  When a user clicks a quality button, this page calls YOUR OWN
+  server at  /api/download  with the video URL and quality.
+  
+  Your server runs yt-dlp (free software) which fetches the
+  actual video file and streams it back to the user.
+  
+  The server setup is fully explained in  SERVER_SETUP.md
+  which is included in this package.
+  
+  YOUR SERVER ADDRESS:
+  Change  API_BASE  below to match your domain, e.g.:
+    const API_BASE = 'https://vidsnap.com';
+══════════════════════════════════════════════════════════ -->
+<script>
+const API_BASE = '';   // ← CHANGE TO YOUR DOMAIN e.g. 'https://vidsnap.com'
+                       //   Leave empty ('') during local testing
+
+// ── Extract video ID from any YouTube URL format ────────────────────────
+function getVid(url){
+  try{
+    const u=new URL(url);
+    if(u.hostname.includes('youtu.be')) return u.pathname.slice(1).split('?')[0];
+    if(u.hostname.includes('youtube.com')){
+      if(u.pathname.startsWith('/shorts/'))  return u.pathname.split('/')[2];
+      if(u.pathname.startsWith('/embed/'))   return u.pathname.split('/')[2];
+      if(u.pathname.startsWith('/v/'))       return u.pathname.split('/')[2];
+      return u.searchParams.get('v');
+    }
+  }catch(e){}
+  const m=url.match(/(?:v=|youtu\.be\/|\/shorts\/|\/embed\/|\/v\/)([A-Za-z0-9_-]{11})/);
+  return m?m[1]:null;
+}
+
+function show(id,d='block'){document.getElementById(id).style.display=d}
+function hide(id){document.getElementById(id).style.display='none'}
+
+// ── Main fetch handler ──────────────────────────────────────────────────
+async function doFetch(){
+  const raw = document.getElementById('yturl').value.trim();
+  hide('err'); hide('result'); hide('loader'); hide('ad-mid');
+
+  const vid = getVid(raw);
+  if(!vid){ show('err'); return; }
+
+  const ytUrl = 'https://www.youtube.com/watch?v='+vid;
+
+  // Show loader
+  show('loader','flex');
+  document.getElementById('loader').style.display='block';
+
+  // Show thumbnail immediately (fast path)
+  const img = document.getElementById('prev-thumb');
+  img.src = 'https://img.youtube.com/vi/'+vid+'/maxresdefault.jpg';
+  img.onerror = ()=>{ img.onerror=null; img.src='https://img.youtube.com/vi/'+vid+'/hqdefault.jpg'; };
+
+  // Fetch title via noembed (free, no API key)
+  document.getElementById('prev-title').textContent = 'Loading…';
+  document.getElementById('prev-ch').textContent    = '';
+  try{
+    const d = await fetch('https://noembed.com/embed?url='+encodeURIComponent(ytUrl)).then(r=>r.json());
+    document.getElementById('prev-title').textContent = d.title       || 'YouTube Video';
+    document.getElementById('prev-ch').textContent    = d.author_name ? '📺  '+d.author_name : '';
+  }catch(e){
+    document.getElementById('prev-title').textContent = 'YouTube Video';
+  }
+
+  // Build Thumbnail buttons
+  buildThumbs(vid);
+
+  // Build Video quality buttons
+  buildQuality(ytUrl, vid);
+
+  hide('loader');
+  show('result');
+  show('ad-mid','flex');
+  document.getElementById('result').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ── Thumbnail buttons ───────────────────────────────────────────────────
+function buildThumbs(vid){
+  const list=[
+    {lbl:'Max HD  1280×720', key:'maxresdefault', top:true},
+    {lbl:'HQ  480×360',      key:'hqdefault'},
+    {lbl:'MQ  320×180',      key:'mqdefault'},
+    {lbl:'SD  120×90',       key:'default'},
+  ];
+  const c=document.getElementById('thumb-grid');
+  c.innerHTML='';
+  list.forEach(q=>{
+    const url='https://img.youtube.com/vi/'+vid+'/'+q.key+'.jpg';
+    const a=document.createElement('button');
+    a.className='tbtn'+(q.top?' top':'');
+    a.innerHTML=`<svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zm7-18L5.33 9h3.84v4h5.66V9h3.84L12 2z"/></svg>${q.lbl}`;
+    a.onclick=()=>dlThumb(url,'thumb_'+vid+'_'+q.key+'.jpg');
+    c.appendChild(a);
+  });
+}
+
+// Force-download thumbnail via fetch+blob ────────────────────────────────
+function dlThumb(url,name){
+  fetch(url)
+    .then(r=>{ if(!r.ok) throw 0; return r.blob(); })
+    .then(b=>{
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(b); a.download=name;
+      document.body.appendChild(a); a.click();
+      document.body.removeChild(a);
+      setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    })
+    .catch(()=>window.open(url,'_blank'));
+}
+
+// ── Video quality buttons ───────────────────────────────────────────────
+function buildQuality(ytUrl, vid){
+  const qualities=[
+    {res:'8K',  info:'4320p · Ultra HD', badge:'new',  bt:'NEW' },
+    {res:'4K',  info:'2160p · Ultra HD', badge:'best', bt:'BEST'},
+    {res:'2K',  info:'1440p · Quad HD',  badge:null},
+    {res:'1080p',info:'Full HD · H.264', badge:null},
+    {res:'720p', info:'HD · H.264',      badge:null},
+    {res:'480p', info:'Standard',        badge:null},
+    {res:'360p', info:'Compact',         badge:null},
+    {res:'MP3',  info:'Audio only',      badge:null},
+  ];
+  const c=document.getElementById('qual-grid');
+  c.innerHTML='';
+  qualities.forEach(q=>{
+    const div=document.createElement('div');
+    div.className='qcard';
+    div.innerHTML=
+      (q.badge?`<span class="q-badge ${q.badge}">${q.bt}</span>`:'') +
+      `<span class="q-res">${q.res}</span><span class="q-info">${q.info}</span>`;
+    div.onclick=()=>startDownload(ytUrl, vid, q.res);
+    c.appendChild(div);
+  });
+}
+
+// ── Trigger download via YOUR server ────────────────────────────────────
+function startDownload(ytUrl, vid, quality){
+  const status = document.getElementById('dl-status');
+  const txt    = document.getElementById('dl-txt');
+
+  status.style.display='flex';
+  txt.textContent = 'Preparing '+quality+' download…';
+
+  /*
+   * This calls  /api/download  on YOUR server.
+   * The server (explained in SERVER_SETUP.md) runs yt-dlp,
+   * fetches the video, and streams it back as a file download.
+   *
+   * Query params:
+   *   url     = the YouTube video URL
+   *   quality = the resolution string (1080p, 4K, MP3, etc.)
+   */
+  const dlUrl = API_BASE + '/api/download'
+    + '?url='     + encodeURIComponent(ytUrl)
+    + '&quality=' + encodeURIComponent(quality);
+
+  // Create invisible link and click it — browser shows native download bar
+  const a = document.createElement('a');
+  a.href     = dlUrl;
+  a.download = 'video_'+vid+'_'+quality+'.mp4';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+
+  setTimeout(()=>{ status.style.display='none'; }, 5000);
+}
+
+// ── Enter key support ────────────────────────────────────────────────────
+document.getElementById('yturl').addEventListener('keydown',e=>{
+  if(e.key==='Enter') doFetch();
+});
+</script>
+</body>
+</html>

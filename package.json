@@ -1,0 +1,9 @@
+{
+  "name": "vidsnap",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node server.js",
+    "build": "pip install yt-dlp"
+  },
+  "engines": { "node": "20.x" }
+}
